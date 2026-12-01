@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data Skills Practice Hub</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#667085;--bd:#e2e5ee;--ac:#4f46e5;--ok:#16a34a;--bad:#dc2626;--okb:#dcfce7;--badb:#fee2e2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141b;--card:#1c1f2a;--tx:#eceef5;--mu:#9aa3b5;--bd:#2c3140;--ac:#818cf8;--okb:#12351f;--badb:#3d1717;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12141b;--card:#1c1f2a;--tx:#eceef5;--mu:#9aa3b5;--bd:#2c3140;--ac:#818cf8;--okb:#12351f;--badb:#3d1717;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:4px 0 2px}.sub{color:var(--mu);margin:0 0 14px;font-size:.9rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:.9rem}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px}
+.meta{display:flex;justify-content:space-between;color:var(--mu);font-size:.82rem;margin-bottom:8px}
+.q{font-size:1.08rem;font-weight:600;margin:0 0 14px}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:11px 13px;margin-bottom:8px;cursor:pointer;font:inherit}
+.opt:hover:not(:disabled){border-color:var(--ac)}.opt.ok{background:var(--okb);border-color:var(--ok)}.opt.bad{background:var(--badb);border-color:var(--bad)}
+.exp{margin-top:10px;padding:12px;border-left:3px solid var(--ac);background:var(--bg);border-radius:6px;font-size:.93rem}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:inherit;cursor:pointer;margin-top:12px}
+.btn.alt{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+code{background:var(--bg);border:1px solid var(--bd);border-radius:5px;padding:1px 5px;font-size:.88em}
+.stats{color:var(--mu);font-size:.85rem;margin-top:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.tag{font-size:.72rem;padding:2px 8px;border-radius:999px;border:1px solid var(--bd)}
+a.lnk{color:var(--ac);cursor:pointer;background:none;border:0;font:inherit;padding:0}
+textarea{width:100%;min-height:170px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px;resize:vertical}
+pre{overflow-x:auto;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px;font-size:.85rem;margin:8px 0}
+.sc{font-size:1.3rem;font-weight:700}.bt{margin:10px 0 2px;font-weight:600;font-size:.9rem}
+</style></head><body><main>
+<h1>📊 Data Skills Practice Hub</h1>
+<p class="sub">DAX · Excel · SQL · Python · Interview Q&amp;A — Basic to Advanced</p>
+<div class="row" id="tabs"></div>
+<div class="row" id="lvls"></div>
+<div class="card" id="box"></div>
+<div class="stats"><span id="st"></span><button class="a lnk" id="rs" style="display:none"></button><a class="lnk" id="reset">Reset progress</a></div>
+</main>
+<script>
+const L=["Basic","Intermediate","Advanced"];
+const N={dax:"DAX",excel:"Excel",sql:"SQL",py:"Python",fn:"📘 DAX Functions",lab:"✍️ Code Lab",iv:"Interview Q&A"};
+// [level, question, options, answerIndex, explanation]
+const D={
+dax:[
+[0,"Which function adds up all values in a column?",["SUM","COUNT","VALUES","RELATED"],0,"`SUM(Table[Col])` aggregates a numeric column. `COUNT` counts rows with numbers."],
+[0,"A calculated column is evaluated…",["Per row, at data refresh","At query time per visual","Only when sliced","Never stored"],0,"Calculated columns use row context and are stored in the model. Measures are evaluated at query time."],
+[1,"What does CALCULATE do?",["Sorts a table","Evaluates an expression in a modified filter context","Creates a relationship","Removes duplicates"],1,"`CALCULATE([Sales], Region[Name]=\"West\")` changes the filter context before evaluating."],
+[1,"How does SUMX differ from SUM?",["No difference","SUMX iterates a table row by row evaluating an expression","SUMX ignores filters","SUMX only works on text"],1,"`SUMX(Sales, Sales[Qty]*Sales[Price])` computes per row, then sums."],
+[2,"What does ALL(Sales) inside CALCULATE do?",["Counts all rows","Removes filters on the Sales table","Adds a filter","Creates a copy of the table"],1,"Used for percent-of-total: `DIVIDE([Sales], CALCULATE([Sales], ALL(Sales)))`."],
+[2,"Time intelligence functions like TOTALYTD require…",["A text column","A contiguous, marked Date table","Direct Query only","No relationships"],1,"A complete date table with no gaps, related to your fact table, must be marked as Date table."],
+[0,"Which function divides safely and avoids divide-by-zero errors?",["DIVIDE","DIV","SAFEDIV","MOD"],0,"`DIVIDE(a, b, 0)` returns an alternate result instead of an error."],
+[1,"What does `DISTINCTCOUNT(Sales[CustomerID])` return?",["Total rows","Number of unique customers","Sum of IDs","Highest ID"],1,"It counts unique values and ignores duplicates."],
+[1,"Which function returns a value only when exactly one value is in filter context?",["SELECTEDVALUE","SUMMARIZE","RELATED","LOOKUP"],0,"`SELECTEDVALUE(Col, \"Multiple\")` is handy for dynamic titles and parameters."],
+[2,"How do you use an inactive relationship inside a measure?",["ALL","USERELATIONSHIP","RELATED","VALUES"],1,"`CALCULATE([Sales], USERELATIONSHIP(Sales[ShipDate], 'Date'[Date]))`."],
+[2,"Which function ranks each item by an expression?",["RANKX","TOPN","ORDERBY","SORT"],0,"`RANKX(ALL(Product), [Sales])` ranks each product by sales."]],
+excel:[
+[0,"Which function sums cells that meet one condition?",["SUMIF","COUNT","VLOOKUP","CONCAT"],0,"`=SUMIF(A:A,\"West\",B:B)` sums B where A equals West."],
+[0,"What does `$A$1` do when copied to other cells?",["Changes both row and column","Stays fixed on A1","Only column changes","Becomes text"],1,"The `$` signs make an absolute reference."],
+[1,"A key limitation of VLOOKUP is…",["It cannot use exact match","It can only look to the right of the lookup column","It only works on numbers","It needs a macro"],1,"Use INDEX/MATCH or XLOOKUP to look in any direction."],
+[1,"Which formula performs an exact-match VLOOKUP?",["=VLOOKUP(A2,T,3,TRUE)","=VLOOKUP(A2,T,3,FALSE)","=VLOOKUP(A2,T,3)","=HLOOKUP(A2,T,3,1)"],1,"The last argument FALSE (or 0) forces exact match."],
+[2,"Which function returns a list of distinct values (dynamic array)?",["UNIQUE","DISTINCT","FILTERX","SINGLE"],0,"`=UNIQUE(A2:A100)` spills the distinct values. Combine with `SORT` and `FILTER`."],
+[2,"Power Query is best for…",["Formatting cells","Repeatable data cleaning and transformation","Drawing charts","Printing"],1,"Steps are recorded and re-run on refresh, unlike manual cleanup."]],
+sql:[
+[0,"Which clause filters rows before grouping?",["HAVING","WHERE","ORDER BY","LIMIT"],1,"`WHERE` filters rows; `HAVING` filters groups after aggregation."],
+[0,"Which JOIN keeps all rows from the left table?",["INNER JOIN","LEFT JOIN","CROSS JOIN","SELF JOIN"],1,"Unmatched right-side columns come back as NULL."],
+[1,"What does HAVING do?",["Filters aggregated groups","Sorts results","Joins tables","Creates indexes"],0,"Example: `GROUP BY dept HAVING COUNT(*) > 5`."],
+[1,"ROW_NUMBER() OVER (PARTITION BY dept ORDER BY sal DESC) does what?",["Deletes duplicates","Numbers rows within each dept by salary","Sums salary","Ranks with ties"],1,"Use it with a CTE and filter rn = 1 to get the top row per group."],
+[2,"How does a window function differ from GROUP BY?",["It is slower always","It computes across rows without collapsing them","It cannot use ORDER BY","It only works on NULLs"],1,"Window functions keep row-level detail alongside the aggregate."],
+[2,"Which predicate is non-sargable (can not use an index well)?",["WHERE id = 5","WHERE YEAR(order_date) = 2024","WHERE name LIKE 'A%'","WHERE price BETWEEN 1 AND 9"],1,"Wrapping a column in a function blocks index seeks. Use a date range instead."]],
+py:[
+[0,"What is the type of `[1, 2, 3]`?",["tuple","list","set","dict"],1,"Square brackets create a list, which is mutable."],
+[0,"What does `len(\"hello\")` return?",["4","5","6","Error"],1,"It counts characters: 5."],
+[1,"What is `[x*x for x in range(3)]`?",["[1, 4, 9]","[0, 1, 4]","[0, 1, 2]","[1, 2, 3]"],1,"range(3) gives 0,1,2, which are squared."],
+[1,"Main difference between list and tuple?",["Tuples are immutable","Lists are immutable","Tuples are slower","No difference"],0,"Tuples cannot be modified, so they are hashable when contents are hashable."],
+[2,"Why use a generator (`yield`)?",["It is faster at everything","It produces values lazily, saving memory","It sorts data","It creates threads"],1,"Good for streaming big files or sequences without loading all in memory."],
+[2,"What is the bug in `def f(x, a=[]): a.append(x); return a`?",["Syntax error","The default list is shared across calls","a is a tuple","Nothing"],1,"Defaults are evaluated once. Use `a=None` and create a new list inside."]]
+};
+// Interview cards: [topic, question, answer]
+const IV=[
+["DAX","Measure vs calculated column?","A calculated column is computed per row at refresh and stored. A measure is computed at query time in the current filter context and is not stored. Prefer measures for aggregations."],
+["DAX","Explain filter context vs row context.","Filter context is the set of filters applied by slicers, rows, columns and CALCULATE. Row context is the current row during iteration (calculated columns, iterators like SUMX)."],
+["DAX","What is context transition?","When CALCULATE runs inside a row context, the current row is turned into equivalent filters. That is why a measure referenced in a calculated column works per row."],
+["DAX","Why use a star schema in Power BI?","Fact tables hold events, dimension tables hold attributes. Simple one-to-many relationships give faster queries, cleaner DAX and fewer ambiguity issues."],
+["Excel","VLOOKUP vs XLOOKUP vs INDEX-MATCH?","VLOOKUP is right-only and breaks if columns shift. INDEX-MATCH looks any direction. XLOOKUP does that with simpler syntax, exact match by default and a built-in not-found value."],
+["Excel","What is a PivotTable and when do you use it?","It summarises large tables by dragging fields into rows, columns, values and filters, without formulas. Great for quick aggregation and slicing."],
+["Excel","How do you handle large, messy data?","Use Excel Tables, Power Query for cleaning, the Data Model with Power Pivot for relationships, and avoid volatile functions and whole-column array formulas."],
+["Excel","What are absolute, relative and mixed references?","A1 is relative, $A$1 fixed, $A1 or A$1 mixed. They control how references shift when a formula is copied."],
+["SQL","DELETE vs TRUNCATE vs DROP?","DELETE removes rows (can filter, can roll back, logged). TRUNCATE removes all rows quickly and resets identity. DROP removes the whole table structure."],
+["SQL","RANK vs DENSE_RANK vs ROW_NUMBER?","ROW_NUMBER is unique sequential. RANK gives ties the same rank and skips numbers after. DENSE_RANK gives ties the same rank with no gaps."],
+["SQL","Explain INNER, LEFT, RIGHT and FULL joins.","INNER keeps matches only. LEFT keeps all left rows. RIGHT keeps all right rows. FULL keeps all rows from both, with NULLs where unmatched."],
+["SQL","What is normalization?","Organising tables to reduce redundancy and anomalies, typically up to 3NF: atomic values, full dependence on the key, no transitive dependencies."],
+["Python","list vs tuple vs set vs dict?","List: ordered, mutable. Tuple: ordered, immutable. Set: unordered, unique items. Dict: key-value pairs with fast lookup by key."],
+["Python","`==` vs `is`?","`==` compares values; `is` checks whether two names point to the same object in memory."],
+["Python","How do you merge DataFrames in pandas?","`pd.merge(a, b, on=\"key\", how=\"inner|left|right|outer\")` works like SQL joins. `concat` stacks frames, `join` merges on index."],
+["Python","What are decorators?","Functions that wrap another function to add behaviour (logging, caching, auth) without changing its code, applied with `@name`."]
+];
+const LAB={
+DAX:["Write a measure named Total Sales that sums the Amount column of the Sales table.","Write a measure for each product's Sales as a percent of total sales across all products (Sales[Amount], Product table).","Write a measure for Sales Year-To-Date using a marked Date table (Date[Date]) and Sales[Amount]."],
+Excel:["Write a formula that sums B2:B100 where A2:A100 equals \"West\".","Write a formula that looks up the price (column C) in table A2:D50 for the ID in F2, exact match, showing \"Not found\" if missing.","Write one dynamic-array formula returning the top 3 sales (B2:B100) for region West (A2:A100), sorted descending."],
+SQL:["From employees(id, name, dept) write a query for the number of employees per department.","From customers(id, name) and orders(id, customer_id, amount) list customers who have no orders.","From employees(id, name, dept, salary) return the 2nd highest salary per department using a window function."],
+Python:["Write a function is_even(n) that returns True if n is even.","Write a function that returns a dict of word counts for a string, case-insensitive.","Write a decorator timer that prints how long the wrapped function took to run."]};
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+async function getS(){try{return window.claude?await claude.use("sample"):null}catch(e){return null}}
+function lab(b){
+ const t=S.lt||"DAX",lv=S.ll||0;
+ b.innerHTML=`<div class="meta"><span class="tag">${t}</span><span>${L.map((x,i)=>`<a class="lnk" data-ll="${i}" style="${i===lv?"font-weight:700;text-decoration:underline":""}">${x}</a>`).join(" · ")}</span></div><p class="q" id="lq"></p><textarea id="code" spellcheck="false" placeholder="Write your ${t} code here..."></textarea><div><button class="btn" id="chk">Check my code</button> <button class="btn alt" id="gen">✨ New challenge</button></div><div id="out"></div>`;
+ $("lq").textContent=S.pr||LAB[t][lv];
+ b.querySelectorAll("[data-ll]").forEach(a=>a.onclick=()=>{S.ll=+a.dataset.ll;S.pr=null;lab(b)});
+ const o=$("out"),pr=()=>S.pr||LAB[t][lv];
+ const sa=P.lab;$("st").textContent=sa&&sa.n?`Average score: ${(sa.c/sa.n).toFixed(1)}/10 over ${sa.n} attempts`:"Your code is reviewed and scored by Claude.";
+ $("gen").onclick=async()=>{const s=await getS();if(!s){o.textContent="AI is unavailable here. Open this page in claude.ai.";return}
+  o.textContent="Creating a challenge...";try{const r=await s.json(`Create ONE new ${t} coding challenge at ${L[lv]} level for interview practice. Include any table or column names needed. Must differ from: ${pr()}. Reply ONLY JSON: {"challenge":"text"}`,{cache:false});S.pr=r.challenge;$("lq").textContent=S.pr;o.textContent=""}catch(e){o.textContent="Could not create a challenge: "+((e&&e.message)||"error")}};
+ $("chk").onclick=async()=>{const code=$("code").value.trim();if(!code){o.textContent="Write some code first.";return}
+  const s=await getS();if(!s){o.textContent="AI checking is unavailable here. Open this page in claude.ai.";return}
+  o.textContent="Checking your code...";$("chk").disabled=true;
+  try{const r=await s.json(`You are a strict but friendly ${t} interviewer at ${L[lv]} level.\nChallenge: ${pr()}\n\nCandidate answer:\n${code}\n\nEvaluate correctness, edge cases, efficiency and style. Reply ONLY JSON: {"score":integer 0-10,"verdict":"one sentence","issues":["specific problems, empty if none"],"corrected":"the corrected or best code","explanation":"why the corrected version is better, 2-4 sentences","tip":"one improvement tip"}`,{cache:false});
+   const sc=Math.max(0,Math.min(10,Math.round(+r.score||0)));P.lab=P.lab||{c:0,n:0};P.lab.c+=sc;P.lab.n++;save();
+   o.innerHTML="";const d=el("div",null,"exp");d.append(el("div",sc+" / 10","sc"),el("div",r.verdict));o.append(d);
+   if((r.issues||[]).length){o.append(el("div","Corrections","bt"));const u=el("ul");r.issues.forEach(i=>u.append(el("li",i)));o.append(u)}
+   o.append(el("div","Corrected code","bt"),el("pre",r.corrected),el("div",r.explanation),el("div","💡 "+r.tip,"bt"));
+   $("st").textContent=`Average score: ${(P.lab.c/P.lab.n).toFixed(1)}/10 over ${P.lab.n} attempts`;
+  }catch(e){o.textContent=e&&e.code==="not_granted"?"Permission is needed to check your code.":"Could not check: "+((e&&e.message)||"error")}
+  $("chk").disabled=false};
+}
+const FC=["Aggregation","Filter","Time","Logic","Table"];
+const FN=[
+[0,"SUM","Adds all numbers in a column.","Total Sales = SUM(Sales[Amount])"],
+[0,"SUMX","Iterates a table row by row, evaluates an expression, then sums.","Revenue = SUMX(Sales, Sales[Qty] * Sales[Price])"],
+[0,"AVERAGEX","Average of an expression evaluated for each row of a table.","Avg Order = AVERAGEX(Orders, Orders[Qty] * Orders[Price])"],
+[0,"DISTINCTCOUNT","Counts unique values in a column.","Customers = DISTINCTCOUNT(Sales[CustomerID])"],
+[0,"COUNTROWS","Counts rows in a table or table expression.","Orders = COUNTROWS(Sales)"],
+[0,"DIVIDE","Safe division; returns a third argument (or blank) on divide-by-zero.","Margin % = DIVIDE([Profit], [Sales], 0)"],
+[1,"CALCULATE","Evaluates an expression after modifying the filter context. The most important DAX function.","West Sales = CALCULATE([Total Sales], Region[Name] = \"West\")"],
+[1,"FILTER","Returns a table of rows meeting a condition. Use inside CALCULATE for complex rules.","Big = CALCULATE([Total Sales], FILTER(Sales, Sales[Amount] > 1000))"],
+[1,"ALL","Removes filters from a table or columns. Used for percent of total.","% of Total = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Product)))"],
+[1,"ALLEXCEPT","Removes all filters on a table except the listed columns.","Cat Total = CALCULATE([Total Sales], ALLEXCEPT(Product, Product[Category]))"],
+[1,"VALUES","Returns the distinct values currently visible in a column (a one-column table).","Count = COUNTROWS(VALUES(Product[Category]))"],
+[1,"SELECTEDVALUE","Returns the value if exactly one is in context, otherwise a default.","Title = \"Sales for \" & SELECTEDVALUE(Region[Name], \"All regions\")"],
+[1,"RELATED","Fetches a column value from the one-side table in a row context.","Cat = RELATED(Product[Category])"],
+[1,"USERELATIONSHIP","Activates an inactive relationship for one calculation.","Ship Sales = CALCULATE([Total Sales], USERELATIONSHIP(Sales[ShipDate], 'Date'[Date]))"],
+[2,"TOTALYTD","Year-to-date total. Needs a marked Date table.","YTD Sales = TOTALYTD([Total Sales], 'Date'[Date])"],
+[2,"SAMEPERIODLASTYEAR","Shifts the date filter back one year for year-over-year comparison.","LY Sales = CALCULATE([Total Sales], SAMEPERIODLASTYEAR('Date'[Date]))"],
+[2,"DATEADD","Shifts dates by a number of days, months, quarters or years.","Prev Month = CALCULATE([Total Sales], DATEADD('Date'[Date], -1, MONTH))"],
+[2,"DATESINPERIOD","Returns dates in a window ending at a date, useful for rolling totals.","R3M = CALCULATE([Total Sales], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -3, MONTH))"],
+[3,"IF","Returns one value if a condition is true, another if false.","Flag = IF([Total Sales] > 1000, \"High\", \"Low\")"],
+[3,"SWITCH","Cleaner alternative to nested IFs. SWITCH(TRUE(), ...) for ranges.","Band = SWITCH(TRUE(), [Sales] > 5000, \"A\", [Sales] > 1000, \"B\", \"C\")"],
+[3,"VAR / RETURN","Stores an intermediate result for reuse. Faster and easier to read.","Growth = VAR cur = [Sales] VAR ly = [LY Sales] RETURN DIVIDE(cur - ly, ly)"],
+[3,"ISBLANK","Checks whether a value is blank.","Safe = IF(ISBLANK([Sales]), 0, [Sales])"],
+[4,"TOPN","Returns the top N rows of a table by an expression.","Top5 = CALCULATE([Total Sales], TOPN(5, ALL(Product[Name]), [Total Sales]))"],
+[4,"RANKX","Ranks the current item among a set by an expression.","Rank = RANKX(ALL(Product[Name]), [Total Sales])"],
+[4,"SUMMARIZE","Groups a table by columns, like SQL GROUP BY.","SUMMARIZE(Sales, Product[Category], \"Total\", SUM(Sales[Amount]))"],
+[4,"ADDCOLUMNS","Adds calculated columns to a table expression.","ADDCOLUMNS(VALUES(Product[Name]), \"Sales\", [Total Sales])"]];
+function fnView(b){
+ const c=S.fc===undefined?-1:S.fc,q=(S.fq||"").toLowerCase();
+ b.innerHTML=`<input id="fq" placeholder="Search DAX functions..." style="width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;margin-bottom:10px"><div id="fl"></div>`;
+ $("fq").value=S.fq||"";
+ const l=$("fl"),list=FN.filter(f=>(c<0||f[0]===c)&&(!q||(f[1]+f[2]).toLowerCase().includes(q)));
+ if(!list.length)l.textContent="No matches.";
+ list.forEach(f=>{const d=el("div",null,"exp");d.style.marginBottom="10px";d.append(el("b",f[1]),el("span","  "+FC[f[0]],"tag"),el("div",f[2]),el("pre",f[3]));l.append(d)});
+ $("fq").oninput=e=>{S.fq=e.target.value;const p=e.target.selectionStart;fnView(b);$("fq").focus();$("fq").setSelectionRange(p,p)};
+ $("st").textContent=list.length+" functions. Tip: learn them by writing them in the Code Lab.";
+}
+const $=id=>document.getElementById(id);
+const fmt=s=>s.replace(/`([^`]+)`/g,"<code>$1</code>");
+let S={tab:"dax",lvl:-1,i:0,done:false,score:0,seen:0,show:false,itop:"All"};
+let P={};try{P=JSON.parse(localStorage.getItem("dsp")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("dsp",JSON.stringify(P))}catch(e){}};
+function pool(){return D[S.tab].filter(q=>S.lvl<0||q[0]===S.lvl)}
+function ivPool(){return IV.filter(c=>S.itop==="All"||c[0]===S.itop)}
+function head(){
+ $("tabs").innerHTML=Object.keys(N).map(k=>`<button class="chip ${S.tab===k?"on":""}" data-t="${k}">${N[k]}</button>`).join("");
+ const lb=S.tab==="iv"||S.tab==="lab"||S.tab==="fn";const opts=S.tab==="fn"?["All",...FC]:S.tab==="lab"?["DAX","Excel","SQL","Python"]:S.tab==="iv"?["All","DAX","Excel","SQL","Python"]:["All",...L];
+ $("lvls").innerHTML=opts.map((o,i)=>{const on=S.tab==="iv"?S.itop===o:S.tab==="fn"?(S.fc===undefined?-1:S.fc)===i-1:S.tab==="lab"?(S.lt||"DAX")===o:S.lvl===i-1;return `<button class="chip ${on?"on":""}" data-l="${S.tab==="fn"?i-1:lb?o:i-1}">${o}</button>`}).join("");
+}
+function draw(){
+ head();const b=$("box");
+ if(S.tab==="lab"){lab(b);return}
+ if(S.tab==="fn"){fnView(b);return}
+ if(S.tab==="iv"){
+  const p=ivPool(),c=p[S.i%p.length];
+  b.innerHTML=`<div class="meta"><span class="tag">${c[0]}</span><span>${S.i%p.length+1} / ${p.length}</span></div><p class="q">${fmt(c[1])}</p>`+
+  (S.show?`<div class="exp">${fmt(c[2])}</div>`:`<button class="btn alt" id="sh">Show answer</button>`)+
+  `<div><button class="btn" id="nx">Next question →</button></div>`;
+  $("st").textContent="Try answering out loud first, like in a real interview.";
+  if($("sh"))$("sh").onclick=()=>{S.show=true;draw()};
+  $("nx").onclick=()=>{S.i++;S.show=false;draw()};return}
+ const p=pool();
+ if(S.i>=p.length){
+  b.innerHTML=`<p class="q">🎉 Round complete</p><p>You scored <b>${S.score}</b> of ${p.length}.</p><button class="btn" id="again">Practice again</button>`;
+  $("again").onclick=()=>{S.i=0;S.score=0;S.done=false;draw()};
+ }else{
+  const q=p[S.i];
+  b.innerHTML=`<div class="meta"><span class="tag">${L[q[0]]}</span><span>Question ${S.i+1} / ${p.length}</span></div><p class="q">${fmt(q[1])}</p>`+
+  q[2].map((o,j)=>`<button class="opt" data-o="${j}">${fmt(o)}</button>`).join("")+`<div id="fb"></div>`;
+  b.querySelectorAll(".opt").forEach(el=>el.onclick=()=>{
+   if(S.done)return;S.done=true;const j=+el.dataset.o;
+   b.querySelectorAll(".opt").forEach((x,k)=>{x.disabled=true;if(k===q[3])x.classList.add("ok")});
+   const k=S.tab;P[k]=P[k]||{c:0,t:0};P[k].t++;
+   if(j===q[3]){S.score++;P[k].c++}else el.classList.add("bad");save();
+   $("fb").innerHTML=`<div class="exp">${j===q[3]?"✅ Correct. ":"❌ Not quite. "}${fmt(q[4])}</div><button class="btn" id="nq">${S.i+1>=p.length?"Finish":"Next →"}</button>`;
+   $("nq").onclick=()=>{S.i++;S.done=false;draw()};stat();
+  });
+ }
+ stat();
+}
+function stat(){const r=P[S.tab];if(S.tab!=="iv")$("st").textContent=r&&r.t?`Lifetime ${N[S.tab]}: ${r.c}/${r.t} correct (${Math.round(100*r.c/r.t)}%)`:`No ${N[S.tab]} answers yet.`}
+$("tabs").onclick=e=>{const t=e.target.dataset.t;if(t){S.tab=t;S.i=0;S.score=0;S.done=false;S.show=false;draw()}};
+$("lvls").onclick=e=>{const l=e.target.dataset.l;if(l===undefined)return;if(S.tab==="iv")S.itop=l;else if(S.tab==="fn"){S.fc=+l}else if(S.tab==="lab"){S.lt=l;S.pr=null}else S.lvl=+l;S.i=0;S.score=0;S.done=false;S.show=false;draw()};
+$("reset").onclick=()=>{P={};save();draw()};
+draw();
+</script></body></html>
